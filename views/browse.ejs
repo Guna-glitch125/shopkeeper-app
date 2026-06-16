@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<h2 class="section-title">Browse Products</h2>
+<p class="muted" style="margin-bottom:14px;">Expired products are automatically hidden. Click ★ to rate a product or shop.</p>
+
+<% if(!products.length){ %>
+  <div class="card text-center"><p class="muted" style="padding:40px 0;">No products available right now.</p></div>
+<% } else { %>
+<div class="product-grid">
+  <% products.forEach(p=>{ %>
+    <div class="product-card">
+      <% if(p.photo){ %><img src="<%= p.photo %>">
+      <% } else { %><img src="https://placehold.co/220x140/0e0e0e/d4af37?text=ShopKEeper" loading="lazy"><% } %>
+      <div class="body">
+        <div class="pname"><%= p.name %></div>
+        <div class="shopname">🏪 <%= p.shopName %>
+          <% if(p.shopRating){ %><span class="star-display" style="font-size:11px;"><%= stars(p.shopRating) %></span><% } %>
+        </div>
+        <div class="price">₹<%= p.price %> <span style="font-size:12px;color:var(--text-muted);">+₹<%= p.commission %> comm</span></div>
+        <p class="muted">Qty: <%= p.qty %> &middot; Exp: <%= p.expDate %></p>
+        <% if(p.ratings&&p.ratings.length){ %>
+          <p class="star-display" style="font-size:12px;"><%= stars(avgRating(p.ratings)) %> (<%= avgRating(p.ratings) %>)</p>
+        <% } %>
+        <% if(p.description){ %><p class="muted" style="font-size:12px;margin-bottom:8px;"><%= p.description %></p><% } %>
+        <form method="POST" action="/cart/add/<%= p.id %>">
+          <button class="btn btn-gold" style="width:100%;font-size:13px;padding:7px;" type="submit">+ Add to Cart</button>
+        </form>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <form method="POST" action="/rate/product/<%= p.id %>" style="flex:1;">
+            <select name="score" style="font-size:12px;padding:4px;" onchange="this.form.submit()">
+              <option value="">Rate product</option>
+              <option value="5">★★★★★</option><option value="4">★★★★</option>
+              <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+            </select>
+          </form>
+          <form method="POST" action="/rate/shop/<%= p.shopId %>" style="flex:1;">
+            <select name="score" style="font-size:12px;padding:4px;" onchange="this.form.submit()">
+              <option value="">Rate shop</option>
+              <option value="5">★★★★★</option><option value="4">★★★★</option>
+              <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+            </select>
+          </form>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<% } %>
+<%- include('partials/footer') %>

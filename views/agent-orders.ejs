@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+<h2 class="section-title">🛵 Deliveries</h2>
+
+<% if(agent.agentStatus!=='active'){ %>
+  <p class="notice">You are currently <strong><%= agent.agentStatus||'offline' %></strong>. Go Active to see available pickup requests.</p>
+<% } %>
+
+<h3 style="margin-bottom:10px;">Available Pickups Near You</h3>
+<% if(!available.length){ %>
+  <p class="muted">No available orders right now. Check back soon!</p>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>Order #</th><th>From Shop</th><th>To Shop</th><th>Items</th><th>Your Earning</th><th>Action</th></tr>
+  <% available.forEach(o=>{ %>
+  <tr>
+    <td>#<%= o.id %></td>
+    <td><%= o.seller.shopName||'?' %><br><span class="muted" style="font-size:11px;"><%= o.seller.address||'' %></span></td>
+    <td><%= o.buyer.shopName||'?' %><br><span class="muted" style="font-size:11px;"><%= o.buyer.address||'' %></span></td>
+    <td style="font-size:12px;"><%= o.items.map(i=>i.name+' x'+i.qty).join(', ') %></td>
+    <td><strong style="color:var(--gold-dark);">₹<%= o.agentFee %></strong></td>
+    <td>
+      <form method="POST" action="/agent/orders/<%= o.id %>/accept">
+        <button class="btn btn-gold btn-sm" type="submit">Accept & Navigate</button>
+      </form>
+      <% if(o.seller.lat&&o.seller.lng){ %>
+        <a class="btn btn-secondary btn-sm" style="margin-top:4px;" target="_blank"
+           href="https://www.google.com/maps/dir/?api=1&destination=<%= o.seller.lat %>,<%= o.seller.lng %>">
+          🗺 Navigate to Seller
+        </a>
+      <% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+<% } %>
+
+<h3 style="margin-top:28px;margin-bottom:10px;">My Active & Past Deliveries</h3>
+<% if(!mine.length){ %><p class="muted">No deliveries yet.</p>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>Order #</th><th>From</th><th>To</th><th>Earning</th><th>Status</th><th>Navigate</th></tr>
+  <% mine.forEach(o=>{ %>
+  <tr>
+    <td>#<%= o.id %></td>
+    <td><%= o.seller.shopName||'?' %></td>
+    <td><%= o.buyer.shopName||'?' %></td>
+    <td><strong style="color:var(--gold-dark);">₹<%= o.agentFee %></strong></td>
+    <td><span class="status-tag status-<%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
+    <td>
+      <% if(o.buyer.lat&&o.buyer.lng){ %>
+        <a class="btn btn-sm" target="_blank"
+           href="https://www.google.com/maps/dir/?api=1&destination=<%= o.buyer.lat %>,<%= o.buyer.lng %>">
+          🗺 Drop Location
+        </a>
+      <% } %>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+<% } %>
+<%- include('partials/footer') %>

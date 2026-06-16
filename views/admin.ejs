@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+<h2 class="section-title">⚙️ Admin Panel</h2>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num"><%= shops.length %></div><div class="lbl">Total Shops</div></div>
+  <div class="stat-card"><div class="num"><%= shops.filter(s=>s.status==='pending').length %></div><div class="lbl">Pending Shops</div></div>
+  <div class="stat-card"><div class="num"><%= agents.length %></div><div class="lbl">Total Agents</div></div>
+  <div class="stat-card"><div class="num"><%= agents.filter(a=>a.status==='pending').length %></div><div class="lbl">Pending Agents</div></div>
+  <div class="stat-card"><div class="num"><%= orders.length %></div><div class="lbl">Total Orders</div></div>
+  <div class="stat-card"><div class="num">₹<%= money(orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+o.platformFee,0)) %></div><div class="lbl">Platform Revenue</div></div>
+</div>
+
+<h3 class="section-title">🏪 Shop Accounts</h3>
+<div class="table-wrap"><table>
+  <tr><th>Shop</th><th>Owner</th><th>Mobile</th><th>Category</th><th>License</th><th>Aadhaar</th><th>Rating</th><th>Status</th><th>Actions</th></tr>
+  <% shops.forEach(s=>{ %>
+  <tr>
+    <td><a href="/admin/shop/<%= s.id %>" style="color:var(--gold-dark);font-weight:600;"><%= s.shopName %></a></td>
+    <td><%= s.name %></td><td><%= s.mobile %></td><td><%= s.category %></td>
+    <td><%= s.licenseNo %></td>
+    <td>XXXX XXXX <%= (s.aadhaar||'').slice(-4) %></td>
+    <td><% if(s.ratings&&s.ratings.length){ %><%= avgRating(s.ratings) %>⭐<% }else{ %>—<% } %></td>
+    <td><span class="status-tag status-<%= s.status %>"><%= s.status %></span></td>
+    <td>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <% if(s.status!=='verified'){ %><form method="POST" action="/admin/verify/<%= s.id %>"><button class="btn btn-success btn-sm" type="submit">✓ Approve</button></form><% } %>
+        <% if(s.status!=='rejected'){ %><form method="POST" action="/admin/reject/<%= s.id %>"><button class="btn btn-danger btn-sm" type="submit">✕ Reject</button></form><% } %>
+      </div>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+
+<h3 class="section-title">🛵 Delivery Agents</h3>
+<div class="table-wrap"><table>
+  <tr><th>Name</th><th>Mobile</th><th>Vehicle</th><th>Aadhaar</th><th>Docs</th><th>Rating</th><th>Shift</th><th>Status</th><th>Actions</th></tr>
+  <% agents.forEach(a=>{ %>
+  <tr>
+    <td><%= a.name %><% if(a.avatarPhoto){ %><br><img src="<%= a.avatarPhoto %>" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-top:4px;"><% } %></td>
+    <td><%= a.mobile %></td>
+    <td><%= a.vehicleType %> &mdash; <%= a.vehicleNumber %>
+      <% if(a.vehiclePhoto){ %><br><img src="<%= a.vehiclePhoto %>" style="width:60px;height:40px;object-fit:cover;border-radius:4px;margin-top:4px;"><% } %>
+    </td>
+    <td>XXXX XXXX <%= (a.aadhaar||'').slice(-4) %></td>
+    <td style="font-size:12px;">
+      <% if(a.licenceDoc){ %><a href="<%= a.licenceDoc %>" target="_blank" style="color:var(--gold-dark);">Licence</a> <% } %>
+      <% if(a.rcDoc){ %><a href="<%= a.rcDoc %>" target="_blank" style="color:var(--gold-dark);">RC</a> <% } %>
+      <% if(a.pollutionDoc){ %><a href="<%= a.pollutionDoc %>" target="_blank" style="color:var(--gold-dark);">Pollution</a> <% } %>
+      <% if(a.insuranceDoc){ %><a href="<%= a.insuranceDoc %>" target="_blank" style="color:var(--gold-dark);">Insurance</a> <% } %>
+    </td>
+    <td><% if(a.ratings&&a.ratings.length){ %><%= avgRating(a.ratings) %>⭐<% }else{ %>—<% } %></td>
+    <td><span class="status-tag status-<%= a.agentStatus||'offline' %>"><%= (a.agentStatus||'offline').toUpperCase() %></span></td>
+    <td><span class="status-tag status-<%= a.status %>"><%= a.status %></span></td>
+    <td>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <% if(a.status!=='verified'){ %><form method="POST" action="/admin/verify/<%= a.id %>"><button class="btn btn-success btn-sm" type="submit">✓ Approve</button></form><% } %>
+        <% if(a.status!=='rejected'){ %><form method="POST" action="/admin/reject/<%= a.id %>"><button class="btn btn-danger btn-sm" type="submit">✕ Reject</button></form><% } %>
+      </div>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+
+<h3 class="section-title">📦 All Orders</h3>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Buyer</th><th>Seller</th><th>Total</th><th>Platform Fee</th><th>Agent Fee</th><th>Status</th></tr>
+  <% orders.slice().reverse().forEach(o=>{ const buyer=allUsers.find(u=>u.id===o.buyerShopId)||{}; const seller=allUsers.find(u=>u.id===o.sellerShopId)||{}; %>
+  <tr>
+    <td>#<%= o.id %></td>
+    <td><%= buyer.shopName||buyer.name||'?' %></td>
+    <td><%= seller.shopName||seller.name||'?' %></td>
+    <td>₹<%= o.total %></td>
+    <td>₹<%= o.platformFee %></td>
+    <td>₹<%= o.agentFee %></td>
+    <td><span class="status-tag status-<%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
+  </tr>
+  <% }) %>
+</table></div>
+<%- include('partials/footer') %>

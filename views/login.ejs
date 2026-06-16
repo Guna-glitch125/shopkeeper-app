@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:420px;margin:60px auto;">
+  <div style="text-align:center;margin-bottom:20px;">
+    <div style="font-size:36px;font-weight:900;">Shop<span style="color:var(--gold-dark)">KE</span>eper</div>
+    <div style="color:var(--text-muted);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-top:4px;">Shop-to-Shop Trading Network</div>
+  </div>
+  <% if(registered){ %><p style="color:#198754;font-weight:600;margin-bottom:10px;">✓ Registration submitted! Admin will verify your account.</p><% } %>
+  <div class="form-group">
+    <label>Mobile Number</label>
+    <form method="POST" action="/login">
+      <input type="text" name="mobile" required style="margin-bottom:10px;">
+      <label>Password</label>
+      <input type="password" name="password" required style="margin-bottom:10px;">
+      <% if(error){ %><p class="error"><%= error %></p><% } %>
+      <button class="btn btn-gold btn-block" type="submit">Login</button>
+    </form>
+  </div>
+  <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text-muted);">
+    New shop? <a href="/register" style="color:var(--gold-dark);">Register Shop</a> &nbsp;|&nbsp;
+    Delivery agent? <a href="/register-agent" style="color:var(--gold-dark);">Register as Agent</a><br><br>
+    <span style="font-size:11px;">Admin demo: 9999999999 / admin123</span>
+  </div>
+</div>
+<%- include('partials/footer') %>

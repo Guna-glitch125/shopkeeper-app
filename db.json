@@ -1,0 +1,19 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "role": "admin",
+      "name": "Admin",
+      "mobile": "9999999999",
+      "password": "$2a$08$xFZImOaGEqtRx.8S3nrm3.nqTbtwd9TM4Scys16sckC1Mv.J1y0kC",
+      "status": "verified",
+      "language": "en"
+    }
+  ],
+  "products": [],
+  "orders": [],
+  "cartCounter": 0,
+  "orderCounter": 0,
+  "productCounter": 0,
+  "userCounter": 1
+}

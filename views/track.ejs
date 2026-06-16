@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+<h2 class="section-title">📍 Track Order #<%= order.id %></h2>
+
+<div class="card-dark" style="max-width:500px;">
+  <p>Status: <strong><span class="status-tag status-<%= order.status %>"><%= order.status.replace('_',' ') %></span></strong></p>
+  <p>Items: <%= order.items.map(i=>i.name+' x'+i.qty).join(', ') %></p>
+  <p>From: <strong><%= seller.shopName %></strong> &rarr; To: <strong><%= buyer.shopName %></strong></p>
+  <% if(agent){ %>
+    <p>Delivery Agent: <strong><%= agent.name %></strong> &middot; <%= agent.vehicleType %> &middot; <%= agent.vehicleNumber %></p>
+    <p>Agent Mobile: <strong><%= agent.mobile %></strong></p>
+  <% } else { %>
+    <p class="muted">Waiting for delivery agent to accept...</p>
+  <% } %>
+</div>
+
+<div id="map"></div>
+<p class="muted" style="margin-top:8px;font-size:12px;">Map updates every 5 seconds when agent is active.</p>
+
+<script>
+const agentId = <%= agent ? agent.id : 'null' %>;
+const sellerLat = <%= seller.lat || 16.5062 %>;
+const sellerLng = <%= seller.lng || 80.6480 %>;
+const buyerLat  = <%= buyer.lat  || 16.5062 %>;
+const buyerLng  = <%= buyer.lng  || 80.6480 %>;
+
+const map = L.map('map').setView([sellerLat||16.5062, sellerLng||80.648], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+
+const goldIcon = L.divIcon({html:'<div style="background:var(--gold);width:20px;height:20px;border-radius:50%;border:3px solid #000;"></div>',iconAnchor:[10,10]});
+const shopIcon = L.divIcon({html:'<div style="background:#1a1a1a;width:24px;height:24px;border-radius:4px;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:14px;">🏪</div>',iconAnchor:[12,12]});
+
+if(sellerLat) L.marker([sellerLat,sellerLng],{icon:shopIcon}).addTo(map).bindPopup('Seller: <%- seller.shopName %>');
+if(buyerLat)  L.marker([buyerLat,buyerLng],{icon:shopIcon}).addTo(map).bindPopup('Buyer: <%- buyer.shopName %>');
+
+let agentMarker = null;
+<% if(agent && agent.lat && agent.lng){ %>
+  agentMarker = L.marker([<%= agent.lat %>,<%= agent.lng %>],{icon:goldIcon}).addTo(map).bindPopup('Agent: <%- agent.name %>');
+<% } %>
+
+// Real-time via Socket.IO
+if(agentId !== null) {
+  try {
+    const socket = io();
+    socket.on('agent-location-update', d => {
+      if(d.agentId !== agentId) return;
+      if(agentMarker) agentMarker.setLatLng([d.lat,d.lng]);
+      else { agentMarker = L.marker([d.lat,d.lng],{icon:goldIcon}).addTo(map).bindPopup('Agent'); }
+      map.panTo([d.lat,d.lng]);
+    });
+  } catch(e){}
+}
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<%- include('partials/footer') %>

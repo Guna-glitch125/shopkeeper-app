@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+
+<div class="profile-card">
+  <div class="profile-cover-placeholder"></div>
+  <div class="profile-avatar-wrap">
+    <% if(agent.avatarPhoto){ %><img src="<%= agent.avatarPhoto %>">
+    <% } else { %><div class="profile-avatar-placeholder">🛵</div><% } %>
+  </div>
+  <div class="profile-body">
+    <h2><%= agent.name %></h2>
+    <p class="muted"><%= agent.vehicleType %> &middot; <%= agent.vehicleNumber %></p>
+    <% if(agent.ratings&&agent.ratings.length){ %><span class="star-display"><%= stars(avgRating(agent.ratings)) %> (<%= agent.ratings.length %> ratings)</span><% } %>
+    <span class="status-tag status-<%= agent.agentStatus||'offline' %>" style="margin-left:8px;"><%= (agent.agentStatus||'offline').toUpperCase() %></span>
+    <span class="badge <%= agent.status==='verified'?'verified':'pending' %>" style="margin-left:6px;"><%= agent.status %></span>
+  </div>
+</div>
+
+<% if(agent.status!=='verified'){ %>
+  <p class="notice">⏳ Pending admin verification. You can set shifts once approved.</p>
+<% } else { %>
+<div class="card">
+  <h3>Shift Control</h3>
+  <p class="muted" style="margin-bottom:12px;">Set your availability. Only agents in Active mode receive delivery requests.</p>
+  <div class="shift-toggle">
+    <form method="POST" action="/agent/status">
+      <button name="status" value="active"  class="shift-btn active-mode"  type="submit">🟢 Go Active</button>
+    </form>
+    <form method="POST" action="/agent/status">
+      <button name="status" value="rest"    class="shift-btn rest-mode"    type="submit">🟡 Take Rest</button>
+    </form>
+    <form method="POST" action="/agent/status">
+      <button name="status" value="offline" class="shift-btn" style="background:#333;color:#fff;border-color:#555;" type="submit">⚫ Go Offline</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📍 Share My Location</h3>
+  <p class="muted" style="margin-bottom:10px;">Keep this ON while you're active so shops can track deliveries.</p>
+  <button class="btn btn-gold" onclick="startTracking()" id="trackBtn">Start Location Sharing</button>
+  <p id="locMsg" class="muted" style="margin-top:8px;"></p>
+</div>
+<% } %>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num"><%= myDeliveries.filter(d=>d.status==='delivered').length %></div><div class="lbl">Completed Deliveries</div></div>
+  <div class="stat-card"><div class="num"><%= myDeliveries.filter(d=>['agent_assigned','picked_up'].includes(d.status)).length %></div><div class="lbl">Active Deliveries</div></div>
+  <div class="stat-card"><div class="num"><%= agent.ratings&&agent.ratings.length ? avgRating(agent.ratings) : '-' %></div><div class="lbl">Avg Rating</div></div>
+</div>
+
+<div style="text-align:center;margin-top:10px;">
+  <a class="btn" href="/agent/orders">View Available & My Deliveries →</a>
+  <a class="btn btn-secondary" href="/profile" style="margin-left:10px;">My Profile</a>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let watchId = null;
+function startTracking(){
+  const btn=document.getElementById('trackBtn'), msg=document.getElementById('locMsg');
+  if(watchId){ navigator.geolocation.clearWatch(watchId); watchId=null; btn.textContent='Start Location Sharing'; msg.textContent='Location sharing stopped.'; return; }
+  btn.textContent='Stop Location Sharing';
+  let socket; try{ socket=io(); }catch(e){}
+  watchId = navigator.geolocation.watchPosition(pos=>{
+    const {latitude:lat, longitude:lng} = pos.coords;
+    msg.textContent='📍 Sharing: '+lat.toFixed(5)+', '+lng.toFixed(5);
+    fetch('/agent/location',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'lat='+lat+'&lng='+lng});
+    if(socket) socket.emit('agent-location',{agentId:<%= agent.id %>,lat,lng});
+  }, e=>{ msg.textContent='Error: '+e.message; }, {enableHighAccuracy:true,maximumAge:5000});
+}
+</script>
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:600px;margin:0 auto;">
+  <h2>Add Product</h2>
+  <% if(error){ %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/products/add" enctype="multipart/form-data">
+    <div class="form-row">
+      <div class="form-group"><label>Product Name *</label><input type="text" name="name" required></div>
+      <div class="form-group"><label>Quantity *</label><input type="number" name="qty" min="1" required></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Price MRP per unit (₹) *</label><input type="number" name="price" step="0.01" min="0" required></div>
+      <div class="form-group"><label>Commission per unit (₹)</label><input type="number" name="commission" step="0.01" min="0" value="0">
+        <p class="muted" style="font-size:11px;">Split between delivery agent & platform on each unit sold.</p></div>
+    </div>
+    <div class="form-group"><label>Product Photo</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Manufacturing Date</label><input type="date" name="mfgDate"></div>
+      <div class="form-group"><label>Expiry Date *</label><input type="date" name="expDate" required></div>
+    </div>
+    <div class="form-group"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+    <button class="btn btn-gold btn-block" type="submit" style="margin-top:10px;">Add Product</button>
+  </form>
+</div>
+<%- include('partials/footer') %>

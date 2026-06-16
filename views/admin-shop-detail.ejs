@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<a href="/admin" class="btn btn-secondary btn-sm">← Back to Admin</a>
+<div class="profile-card" style="margin-top:14px;">
+  <% if(shop.shopPhoto){ %><img class="profile-cover" src="<%= shop.shopPhoto %>">
+  <% } else { %><div class="profile-cover-placeholder"></div><% } %>
+  <div class="profile-avatar-wrap">
+    <% if(shop.avatarPhoto){ %><img src="<%= shop.avatarPhoto %>">
+    <% } else { %><div class="profile-avatar-placeholder">🏪</div><% } %>
+  </div>
+  <div class="profile-body">
+    <h2><%= shop.shopName %></h2>
+    <p class="muted"><%= shop.category %> &middot; <%= shop.address %></p>
+    <% if(shop.ratings&&shop.ratings.length){ %><span class="star-display"><%= stars(avgRating(shop.ratings)) %> (<%= avgRating(shop.ratings) %>/5)</span><% } %>
+    <span class="badge <%= shop.status==='verified'?'verified':'pending' %>"><%= shop.status %></span>
+  </div>
+</div>
+<div class="card">
+  <h3>Full KYC Details</h3>
+  <table><tbody>
+    <tr><td><strong>Owner</strong></td><td><%= shop.name %></td></tr>
+    <tr><td><strong>Mobile</strong></td><td><%= shop.mobile %></td></tr>
+    <tr><td><strong>Aadhaar</strong></td><td><%= shop.aadhaar %></td></tr>
+    <tr><td><strong>License No.</strong></td><td><%= shop.licenseNo %></td></tr>
+    <tr><td><strong>Address</strong></td><td><%= shop.address %></td></tr>
+    <tr><td><strong>GPS</strong></td><td><% if(shop.lat&&shop.lng){ %><a href="https://www.google.com/maps?q=<%= shop.lat %>,<%= shop.lng %>" target="_blank" style="color:var(--gold-dark);">View on Map</a><% }else{ %>Not set<% } %></td></tr>
+    <tr><td><strong>Joined</strong></td><td><%= new Date(shop.createdAt||Date.now()).toLocaleDateString() %></td></tr>
+  </tbody></table>
+  <div style="margin-top:14px;display:flex;gap:8px;">
+    <form method="POST" action="/admin/verify/<%= shop.id %>"><button class="btn btn-success btn-sm" type="submit">✓ Approve</button></form>
+    <form method="POST" action="/admin/reject/<%= shop.id %>"><button class="btn btn-danger btn-sm" type="submit">✕ Reject</button></form>
+  </div>
+</div>
+<h3 class="section-title">Products (<%= products.length %>)</h3>
+<div class="product-grid">
+  <% products.forEach(p=>{ %>
+    <div class="product-card">
+      <% if(p.photo){ %><img src="<%= p.photo %>"><% } %>
+      <div class="body">
+        <div class="pname"><%= p.name %></div>
+        <div class="price">₹<%= p.price %></div>
+        <p class="muted">Qty: <%= p.qty %> &middot; Exp: <%= p.expDate %></p>
+        <% if(isExpired(p.expDate)){ %><span class="status-tag status-cancelled">EXPIRED</span><% } %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<h3 class="section-title">Sales History (<%= orders.length %>)</h3>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
+  <% orders.slice().reverse().forEach(o=>{ %>
+  <tr><td>#<%= o.id %></td><td style="font-size:12px;"><%= o.items.map(i=>i.name+' x'+i.qty).join(', ') %></td>
+  <td>₹<%= o.total %></td>
+  <td><span class="status-tag status-<%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
+  <td><%= new Date(o.createdAt).toLocaleDateString() %></td></tr>
+  <% }) %>
+</table></div>
+<%- include('partials/footer') %>

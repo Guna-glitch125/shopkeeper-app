@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="flex" style="margin-bottom:16px;">
+  <h2 style="margin:0;">My Products</h2>
+  <a class="btn btn-gold btn-sm" href="/products/add">+ Add Product</a>
+</div>
+<p class="muted">Expired products are hidden from buyers automatically.</p>
+<% if(!products.length){ %><div class="card text-center"><p class="muted" style="padding:30px;">No products yet. <a href="/products/add">Add one!</a></p></div>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>Photo</th><th>Name</th><th>Qty</th><th>MRP</th><th>Commission</th><th>Expiry</th><th>Rating</th><th>Status</th><th></th></tr>
+  <% products.forEach(p=>{ %>
+  <tr>
+    <td><% if(p.photo){ %><img src="<%= p.photo %>" style="width:50px;height:50px;object-fit:cover;border-radius:6px;"><% }else{ %>—<% } %></td>
+    <td><%= p.name %></td><td><%= p.qty %></td><td>₹<%= p.price %></td><td>₹<%= p.commission %></td>
+    <td><%= p.expDate %></td>
+    <td><% if(p.ratings&&p.ratings.length){ %>⭐ <%= (p.ratings.reduce((a,b)=>a+b,0)/p.ratings.length).toFixed(1) %><% }else{ %>—<% } %></td>
+    <td><% if(isExpired(p.expDate)){ %><span class="status-tag status-cancelled">Expired</span>
+        <% }else if(p.qty<=0){ %><span class="status-tag status-placed">Sold Out</span>
+        <% }else{ %><span class="status-tag status-active">Active</span><% } %></td>
+    <td><form method="POST" action="/products/<%= p.id %>/delete" onsubmit="return confirm('Delete?')"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form></td>
+  </tr>
+  <% }) %>
+</table></div>
+<% } %>
+<%- include('partials/footer') %>

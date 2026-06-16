@@ -1,0 +1,67 @@
+<%- include('partials/header') %>
+<h2 class="section-title">My Orders</h2>
+
+<h3 style="margin-bottom:10px;">🛒 My Purchases</h3>
+<% if(!purchases.length){ %><p class="muted">No purchases yet.</p>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>From Shop</th><th>Items</th><th>Total</th><th>Agent</th><th>Status</th><th>Actions</th></tr>
+  <% purchases.forEach(o=>{ %>
+  <tr>
+    <td>#<%= o.id %></td>
+    <td><%= o.otherShop %></td>
+    <td style="font-size:12px;"><%= o.items.map(i=>i.name+' x'+i.qty).join(', ') %></td>
+    <td>₹<%= o.total %></td>
+    <td><% if(o.agent){ %><%= o.agent.name %> (<%= o.agent.vehicleType %>)<% }else{ %>Unassigned<% } %></td>
+    <td><span class="status-tag status-<%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
+    <td>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <% if(o.status==='placed'){ %>
+          <form method="POST" action="/orders/<%= o.id %>/cancel"><button class="btn btn-danger btn-sm">Cancel</button></form>
+        <% } %>
+        <% if(o.status==='picked_up'||o.status==='agent_assigned'){ %>
+          <form method="POST" action="/orders/<%= o.id %>/deliver"><button class="btn btn-success btn-sm">Mark Delivered</button></form>
+          <a class="btn btn-sm" href="/orders/<%= o.id %>/track">📍 Track</a>
+        <% } %>
+        <% if(o.status==='delivered' && o.agent){ %>
+          <form method="POST" action="/rate/agent/<%= o.agent.id %>" style="display:flex;gap:4px;align-items:center;">
+            <select name="score" style="font-size:12px;padding:3px;" onchange="this.form.submit()">
+              <option value="">Rate agent</option>
+              <option value="5">★★★★★</option><option value="4">★★★★</option>
+              <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+            </select>
+          </form>
+        <% } %>
+      </div>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+<% } %>
+
+<h3 style="margin-top:30px;margin-bottom:10px;">💰 My Sales</h3>
+<% if(!sales.length){ %><p class="muted">No sales yet.</p>
+<% } else { %>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Buyer Shop</th><th>Items</th><th>You Receive</th><th>Status</th><th>Actions</th></tr>
+  <% sales.forEach(o=>{ %>
+  <tr>
+    <td>#<%= o.id %></td>
+    <td><%= o.otherShop %></td>
+    <td style="font-size:12px;"><%= o.items.map(i=>i.name+' x'+i.qty).join(', ') %></td>
+    <td>₹<%= o.subtotal %></td>
+    <td><span class="status-tag status-<%= o.status %>"><%= o.status.replace('_',' ') %></span></td>
+    <td>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <% if(o.status==='placed'){ %><form method="POST" action="/orders/<%= o.id %>/accept"><button class="btn btn-sm">Accept</button></form><% } %>
+        <% if(o.status==='accepted'){ %><form method="POST" action="/orders/<%= o.id %>/pickup"><button class="btn btn-gold btn-sm">Agent Picked Up</button></form><% } %>
+        <% if(o.status==='picked_up'||o.status==='agent_assigned'||o.status==='delivered'){ %>
+          <a class="btn btn-sm" href="/orders/<%= o.id %>/track">📍 Track</a>
+        <% } %>
+      </div>
+    </td>
+  </tr>
+  <% }) %>
+</table></div>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:680px;margin:20px auto;">
+  <h2>Register Your Shop</h2>
+  <p class="notice">After registration, admin will verify your documents (usually within 24 hours) before you can trade.</p>
+  <% if(error){ %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/register" enctype="multipart/form-data">
+    <div class="form-section"><div class="form-section-title">👤 Owner Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Owner Name *</label><input type="text" name="name" required></div>
+        <div class="form-group"><label>Mobile Number *</label><input type="text" name="mobile" required pattern="[0-9]{10}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Password *</label><input type="password" name="password" required minlength="4"></div>
+        <div class="form-group"><label>Aadhaar Number *</label><input type="text" name="aadhaar" required pattern="[0-9]{12}" title="12 digit Aadhaar"></div>
+      </div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🏪 Shop Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Shop Name *</label><input type="text" name="shopName" required></div>
+        <div class="form-group"><label>Category</label>
+          <select name="category">
+            <option>Grocery</option><option>Electronics</option><option>Hardware</option>
+            <option>Pharmacy</option><option>Stationery</option><option>General</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Shop License Number *</label><input type="text" name="licenseNo" required></div>
+      <div class="form-group"><label>Shop Address *</label><textarea name="address" rows="2" required></textarea></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">📸 Profile Photos</div>
+      <div class="form-row">
+        <div class="form-group"><label>Your Passport Photo</label><input type="file" name="avatarPhoto" accept="image/*"></div>
+        <div class="form-group"><label>Shop Front Photo</label><input type="file" name="shopPhoto" accept="image/*"></div>
+      </div>
+    </div>
+    <div class="form-section"><div class="form-section-title">📍 GPS Location</div>
+      <div class="form-row">
+        <div class="form-group"><label>Latitude</label><input type="text" id="lat" name="lat" readonly></div>
+        <div class="form-group"><label>Longitude</label><input type="text" id="lng" name="lng" readonly></div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="getLoc()">📍 Use My Location</button>
+      <p id="locMsg" class="muted" style="margin-top:6px;"></p>
+    </div>
+    <div class="form-section"><div class="form-section-title">🌐 Preferences</div>
+      <div class="form-group"><label>Preferred Language</label>
+        <select name="language">
+          <option value="en">English</option><option value="hi">हिंदी</option>
+          <option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-block" type="submit" style="margin-top:20px;">Submit Registration</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">Already registered? <a href="/login" style="color:var(--gold-dark);">Login</a></p>
+</div>
+<script>
+function getLoc(){
+  const msg=document.getElementById('locMsg');
+  msg.textContent='Fetching...';
+  navigator.geolocation.getCurrentPosition(
+    p=>{ document.getElementById('lat').value=p.coords.latitude.toFixed(6);
+         document.getElementById('lng').value=p.coords.longitude.toFixed(6);
+         msg.textContent='✓ Location captured'; },
+    e=>{ msg.textContent='Could not get location: '+e.message; }
+  );
+}
+</script>
+<%- include('partials/footer') %>

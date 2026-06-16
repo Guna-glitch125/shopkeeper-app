@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<div class="profile-card">
+  <% if(shop.shopPhoto){ %><img class="profile-cover" src="<%= shop.shopPhoto %>">
+  <% } else { %><div class="profile-cover-placeholder"></div><% } %>
+  <div class="profile-avatar-wrap">
+    <% if(shop.avatarPhoto){ %><img src="<%= shop.avatarPhoto %>">
+    <% } else { %><div class="profile-avatar-placeholder">🏪</div><% } %>
+  </div>
+  <div class="profile-body">
+    <h2><%= shop.shopName %></h2>
+    <p class="muted"><%= shop.category %> &middot; <%= shop.address %></p>
+    <% if(shop.ratings && shop.ratings.length){ %>
+      <p class="star-display"><%= stars(avgRating(shop.ratings)) %> (<%= avgRating(shop.ratings) %>/5)</p>
+    <% } %>
+  </div>
+</div>
+
+<% if(shop.status==='pending'){ %>
+  <p class="notice">⏳ Your shop is pending admin verification. You can explore but trading is locked until verified.</p>
+<% } %>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num"><%= productCount %></div><div class="lbl">My Products</div><a class="btn btn-sm" style="margin-top:10px;" href="/products">View</a></div>
+  <div class="stat-card"><div class="num"><%= purchaseCount %></div><div class="lbl">My Purchases</div><a class="btn btn-sm" style="margin-top:10px;" href="/orders">View</a></div>
+  <div class="stat-card"><div class="num"><%= salesCount %></div><div class="lbl">My Sales</div><a class="btn btn-sm" style="margin-top:10px;" href="/orders">View</a></div>
+  <div class="stat-card"><div class="num"><%= pendingSales %></div><div class="lbl">Pending Sales</div><a class="btn btn-sm" style="margin-top:10px;" href="/orders">View</a></div>
+  <div class="stat-card"><div class="num">+</div><div class="lbl">Add Product</div><a class="btn btn-sm btn-gold" style="margin-top:10px;" href="/products/add">Add</a></div>
+  <div class="stat-card"><div class="num">🛒</div><div class="lbl">Browse & Buy</div><a class="btn btn-sm" style="margin-top:10px;" href="/browse">Browse</a></div>
+</div>
+
+<%- include('partials/footer') %>

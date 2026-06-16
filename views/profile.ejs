@@ -1,0 +1,86 @@
+<%- include('partials/header') %>
+
+<div class="profile-card">
+  <% if(profile.shopPhoto){ %><img class="profile-cover" src="<%= profile.shopPhoto %>">
+  <% } else { %><div class="profile-cover-placeholder"></div><% } %>
+  <div class="profile-avatar-wrap">
+    <% if(profile.avatarPhoto){ %><img src="<%= profile.avatarPhoto %>">
+    <% } else { %><div class="profile-avatar-placeholder"><%= profile.role==='agent'?'🛵':'🏪' %></div><% } %>
+  </div>
+  <div class="profile-body">
+    <h2><%= profile.shopName||profile.name %></h2>
+    <p class="muted">
+      <% if(profile.role==='shopkeeper'){ %><%= profile.category %> &middot; <%= profile.address %>
+      <% } else if(profile.role==='agent'){ %><%= profile.vehicleType %> &middot; <%= profile.vehicleNumber %><% } %>
+    </p>
+    <% if(profile.ratings && profile.ratings.length){ %>
+      <span class="star-display"><%= stars(avgRating(profile.ratings)) %> (<%= avgRating(profile.ratings) %>/5 &mdash; <%= profile.ratings.length %> ratings)</span>
+    <% } %>
+    <span class="badge <%= profile.status==='verified'?'verified':'pending' %>" style="margin-left:8px;"><%= profile.status %></span>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Update Profile Photos</h3>
+  <form method="POST" action="/profile/update" enctype="multipart/form-data">
+    <div class="form-row">
+      <div class="form-group"><label>Your Photo</label><input type="file" name="avatarPhoto" accept="image/*"></div>
+      <% if(profile.role==='shopkeeper'){ %>
+        <div class="form-group"><label>Shop Cover Photo</label><input type="file" name="shopPhoto" accept="image/*"></div>
+      <% } %>
+    </div>
+    <div class="form-group"><label>Bio / About</label><textarea name="bio" rows="2"><%= profile.bio||'' %></textarea></div>
+    <button class="btn btn-gold" type="submit">Update</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Account Details</h3>
+  <table><tbody>
+    <tr><td><strong>Name</strong></td><td><%= profile.name %></td></tr>
+    <tr><td><strong>Mobile</strong></td><td><%= profile.mobile %></td></tr>
+    <tr><td><strong>Aadhaar</strong></td><td>XXXX XXXX <%= (profile.aadhaar||'').slice(-4) %></td></tr>
+    <% if(profile.role==='shopkeeper'){ %>
+      <tr><td><strong>License No.</strong></td><td><%= profile.licenseNo %></td></tr>
+      <tr><td><strong>Address</strong></td><td><%= profile.address %></td></tr>
+      <tr><td><strong>GPS</strong></td><td><%= profile.lat && profile.lng ? profile.lat+', '+profile.lng : 'Not set' %></td></tr>
+    <% } else if(profile.role==='agent'){ %>
+      <tr><td><strong>Vehicle</strong></td><td><%= profile.vehicleType %> &mdash; <%= profile.vehicleNumber %></td></tr>
+      <tr><td><strong>Status</strong></td><td><span class="status-tag status-<%= profile.agentStatus||'offline' %>"><%= profile.agentStatus||'offline' %></span></td></tr>
+    <% } %>
+    <tr><td><strong>Member since</strong></td><td><%= new Date(profile.createdAt||Date.now()).toLocaleDateString() %></td></tr>
+  </tbody></table>
+</div>
+
+<% if(profile.role==='agent' && (profile.vehiclePhoto||profile.licenceDoc||profile.rcDoc||profile.pollutionDoc||profile.insuranceDoc)){ %>
+<div class="card">
+  <h3>Vehicle Documents</h3>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;">
+    <% if(profile.vehiclePhoto){ %><div style="text-align:center;"><img src="<%= profile.vehiclePhoto %>" style="width:130px;height:90px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);"><p class="muted" style="font-size:11px;margin-top:4px;">Vehicle</p></div><% } %>
+    <% if(profile.licenceDoc){ %><div style="text-align:center;"><img src="<%= profile.licenceDoc %>" style="width:130px;height:90px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);"><p class="muted" style="font-size:11px;margin-top:4px;">Licence</p></div><% } %>
+    <% if(profile.rcDoc){ %><div style="text-align:center;"><img src="<%= profile.rcDoc %>" style="width:130px;height:90px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);"><p class="muted" style="font-size:11px;margin-top:4px;">RC</p></div><% } %>
+    <% if(profile.pollutionDoc){ %><div style="text-align:center;"><img src="<%= profile.pollutionDoc %>" style="width:130px;height:90px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);"><p class="muted" style="font-size:11px;margin-top:4px;">Pollution</p></div><% } %>
+    <% if(profile.insuranceDoc){ %><div style="text-align:center;"><img src="<%= profile.insuranceDoc %>" style="width:130px;height:90px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);"><p class="muted" style="font-size:11px;margin-top:4px;">Insurance</p></div><% } %>
+  </div>
+</div>
+<% } %>
+
+<% if(profile.role==='shopkeeper' && myProducts.length){ %>
+<div class="card">
+  <h3>My Products (<%= myProducts.length %>)</h3>
+  <div class="product-grid">
+    <% myProducts.filter(p=>!isExpired(p.expDate)&&p.qty>0).forEach(p=>{ %>
+      <div class="product-card">
+        <% if(p.photo){ %><img src="<%= p.photo %>"><% } %>
+        <div class="body">
+          <div class="pname"><%= p.name %></div>
+          <div class="price">₹<%= p.price %></div>
+          <p class="muted">Qty: <%= p.qty %> &middot; Exp: <%= p.expDate %></p>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>

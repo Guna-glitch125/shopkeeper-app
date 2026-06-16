@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" data-theme="<%= theme || 'light' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopKEeper</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<% if (typeof showSplash !== 'undefined' && showSplash) { %>
+<div id="splash">
+  <div class="splash-logo">WELCOME TO Shop<span class="ke">KE</span>eper</div>
+  <div class="splash-tagline">Shop-to-Shop Trading Network</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+<script>
+  setTimeout(function(){ document.getElementById('splash').classList.add('hide'); }, 2200);
+</script>
+<% } %>
+
+<header>
+  <a href="/" class="logo">Shop<span class="ke">KE</span>eper</a>
+  <button class="hamburger" onclick="document.getElementById('mobileNav').classList.toggle('open')">☰</button>
+  <nav class="nav-links">
+    <% if (user) { %>
+      <a href="/dashboard">Dashboard</a>
+      <% if (user.role === 'shopkeeper') { %>
+        <a href="/products">My Products</a>
+        <a href="/browse">Browse</a>
+        <a href="/cart">Cart</a>
+        <a href="/orders">My Orders</a>
+        <a href="/profile">Profile</a>
+      <% } %>
+      <% if (user.role === 'agent') { %>
+        <a href="/agent/dashboard">Agent Dashboard</a>
+        <a href="/agent/orders">Deliveries</a>
+        <a href="/profile">Profile</a>
+      <% } %>
+      <% if (user.role === 'admin') { %>
+        <a href="/admin">Admin Panel</a>
+      <% } %>
+      <a href="/logout">Logout</a>
+    <% } else { %>
+      <a href="/login">Login</a>
+      <a href="/register">Register Shop</a>
+      <a href="/register-agent">Register as Agent</a>
+    <% } %>
+  </nav>
+  <div class="nav-right">
+    <% if (user) { %>
+      <% if (user.role === 'shopkeeper') { %>
+        <% if (user.status === 'verified') { %><span class="badge verified">✓ Verified</span>
+        <% } else { %><span class="badge pending">Pending</span><% } %>
+      <% } %>
+      <% if (user.role === 'agent') { %>
+        <span class="badge" style="background:var(--gold);color:#000;">Agent</span>
+      <% } %>
+    <% } %>
+    <select class="nav-select" onchange="window.location.href='/set-language/'+this.value">
+      <option value="en" <%=lang==='en'?'selected':''%>>EN</option>
+      <option value="hi" <%=lang==='hi'?'selected':''%>>हि</option>
+      <option value="te" <%=lang==='te'?'selected':''%>>తె</option>
+      <option value="ta" <%=lang==='ta'?'selected':''%>>த</option>
+    </select>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+  </div>
+</header>
+
+<nav id="mobileNav" class="mobile-nav">
+  <% if (user) { %>
+    <a href="/dashboard">Dashboard</a>
+    <% if (user.role === 'shopkeeper') { %>
+      <a href="/products">My Products</a>
+      <a href="/browse">Browse</a>
+      <a href="/cart">Cart</a>
+      <a href="/orders">My Orders</a>
+      <a href="/profile">Profile</a>
+    <% } %>
+    <% if (user.role === 'agent') { %>
+      <a href="/agent/dashboard">Agent Dashboard</a>
+      <a href="/agent/orders">Deliveries</a>
+      <a href="/profile">Profile</a>
+    <% } %>
+    <% if (user.role === 'admin') { %>
+      <a href="/admin">Admin Panel</a>
+    <% } %>
+    <a href="/logout">Logout</a>
+  <% } else { %>
+    <a href="/login">Login</a>
+    <a href="/register">Register Shop</a>
+    <a href="/register-agent">Register as Agent</a>
+  <% } %>
+</nav>
+
+<main>

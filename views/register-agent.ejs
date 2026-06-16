@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<div class="card" style="max-width:680px;margin:20px auto;">
+  <h2>🛵 Register as Delivery Agent</h2>
+  <p class="notice">Upload all vehicle documents. Admin will verify and approve before you can take deliveries.</p>
+  <% if(error){ %><p class="error"><%= error %></p><% } %>
+  <form method="POST" action="/register-agent" enctype="multipart/form-data">
+    <div class="form-section"><div class="form-section-title">👤 Personal Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input type="text" name="name" required></div>
+        <div class="form-group"><label>Mobile Number *</label><input type="text" name="mobile" required pattern="[0-9]{10}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Password *</label><input type="password" name="password" required minlength="4"></div>
+        <div class="form-group"><label>Aadhaar Number *</label><input type="text" name="aadhaar" required pattern="[0-9]{12}"></div>
+      </div>
+      <div class="form-group"><label>Your Photo (Passport Size)</label><input type="file" name="avatarPhoto" accept="image/*"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🚗 Vehicle Details</div>
+      <div class="form-row">
+        <div class="form-group"><label>Vehicle Type *</label>
+          <select name="vehicleType"><option>Bike</option><option>Scooter</option><option>Auto</option><option>Car</option><option>Van</option></select>
+        </div>
+        <div class="form-group"><label>Vehicle Number *</label><input type="text" name="vehicleNumber" required placeholder="AP29AB1234"></div>
+      </div>
+      <div class="form-group"><label>Vehicle Photo</label><input type="file" name="vehiclePhoto" accept="image/*"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">📄 Vehicle Documents (Photos)</div>
+      <div class="form-row">
+        <div class="form-group"><label>Driving Licence</label><input type="file" name="licenceDoc" accept="image/*,.pdf"></div>
+        <div class="form-group"><label>RC (Registration Certificate)</label><input type="file" name="rcDoc" accept="image/*,.pdf"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Pollution Certificate</label><input type="file" name="pollutionDoc" accept="image/*,.pdf"></div>
+        <div class="form-group"><label>Insurance Document</label><input type="file" name="insuranceDoc" accept="image/*,.pdf"></div>
+      </div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🌐 Preferences</div>
+      <div class="form-group"><label>Language</label>
+        <select name="language">
+          <option value="en">English</option><option value="hi">हिंदी</option>
+          <option value="te">తెలుగు</option><option value="ta">தமிழ்</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-block" type="submit" style="margin-top:20px;">Submit Application</button>
+  </form>
+  <p class="muted" style="margin-top:14px;">Already registered? <a href="/login" style="color:var(--gold-dark);">Login</a></p>
+</div>
+<%- include('partials/footer') %>
